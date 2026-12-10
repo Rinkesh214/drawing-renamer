@@ -48,6 +48,14 @@ drawing-renamer ./drawings --pattern 'ISO_(\d+)_(\w)' --template 'LINE-{1}-Rev{2
 - `--glob '*.dwg'` changes which files are considered (default `*.pdf`).
 - Files that do not match the pattern are left alone.
 
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Success (including a dry run) |
+| 1 | The plan was rejected (collision, overwrite, bad map) or a file error occurred |
+| 2 | Bad usage: folder missing, or `--pattern` without `--template` |
+
 ## Development
 
 ```bash
