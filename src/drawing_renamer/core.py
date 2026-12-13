@@ -115,6 +115,17 @@ def validate(plan: List[Rename]) -> None:
             raise PlanError(f"target already exists: {r.dst.name!r}")
 
 
+def write_undo_csv(plan: List[Rename], path: Path) -> int:
+    """Write a map CSV (new name, old name) that reverses the plan via --map."""
+    todo = [r for r in plan if r.src != r.dst]
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["old", "new"])
+        for r in todo:
+            w.writerow([r.dst.name, r.src.name])
+    return len(todo)
+
+
 def apply(plan: List[Rename], dry_run: bool = True, log: Optional[List[str]] = None) -> int:
     """Apply the plan. Uses temp names so swaps (a->b, b->a) are safe. Returns count renamed."""
     validate(plan)

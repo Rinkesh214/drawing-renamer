@@ -64,3 +64,7 @@ pytest
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under the [MIT License](LICENSE).
+
+## Undoing a rename
+
+Add `--undo-csv undo.csv` together with `--apply` to save a map that reverses the renames. Run `drawing-renamer ./drawings --map undo.csv --apply` to go back.
