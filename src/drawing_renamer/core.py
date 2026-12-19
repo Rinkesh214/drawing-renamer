@@ -126,6 +126,17 @@ def write_undo_csv(plan: List[Rename], path: Path) -> int:
     return len(todo)
 
 
+def write_plan_csv(plan: List[Rename], path: Path) -> int:
+    """Write the planned renames (old name, new name) to a CSV for review or records."""
+    todo = [r for r in plan if r.src != r.dst]
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["old", "new"])
+        for r in todo:
+            w.writerow([r.src.name, r.dst.name])
+    return len(todo)
+
+
 def apply(plan: List[Rename], dry_run: bool = True, log: Optional[List[str]] = None) -> int:
     """Apply the plan. Uses temp names so swaps (a->b, b->a) are safe. Returns count renamed."""
     validate(plan)

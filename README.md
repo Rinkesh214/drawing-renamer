@@ -68,3 +68,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under the [MIT License](LICENSE
 ## Undoing a rename
 
 Add `--undo-csv undo.csv` together with `--apply` to save a map that reverses the renames. Run `drawing-renamer ./drawings --map undo.csv --apply` to go back.
+
+## Saving the plan
+
+Add `--plan-csv plan.csv` to save the planned renames (old name, new name) to a CSV, during a dry run or with `--apply`. The saved file can be checked or shared first, and later used as the map with `--map plan.csv`. Nothing is written if the plan is rejected.

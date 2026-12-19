@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from . import __version__
-from .core import PlanError, apply, plan_from_map, plan_from_pattern, read_map, write_undo_csv
+from .core import PlanError, apply, plan_from_map, plan_from_pattern, read_map, validate, write_plan_csv, write_undo_csv
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -25,6 +25,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--start", type=int, default=1, help="first value of {n} (default: 1)")
     p.add_argument("--apply", action="store_true", help="really rename (default is a dry run)")
     p.add_argument("--undo-csv", type=Path, metavar="CSV", help="with --apply, write a map CSV that reverses the renames")
+    p.add_argument("--plan-csv", type=Path, metavar="CSV", help="save the planned renames (old, new) to a CSV, in a dry run or with --apply")
     return p
 
 
@@ -41,6 +42,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print("error: --pattern needs --template", file=sys.stderr)
                 return 2
             plan = plan_from_pattern(args.folder, args.pattern, args.template, args.glob, args.start)
+        if args.plan_csv:
+            validate(plan)
+            write_plan_csv(plan, args.plan_csv)
         log: List[str] = []
         if args.undo_csv and args.apply:
             write_undo_csv(plan, args.undo_csv)
