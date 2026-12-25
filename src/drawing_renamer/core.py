@@ -153,3 +153,17 @@ def apply(plan: List[Rename], dry_run: bool = True, log: Optional[List[str]] = N
     for tmp, dst in temps:
         tmp.rename(dst)
     return len(todo)
+
+def unmapped_files(folder: Path, plan: List[Rename], glob: Optional[str] = None) -> List[Path]:
+    """Files in the folder that the plan does not rename.
+
+    With glob, only files matching that pattern are considered (pattern mode).
+    Otherwise every file in the folder is considered (map mode).
+    """
+    planned = {r.src for r in plan}
+    if glob is None:
+        candidates = [p for p in folder.iterdir() if p.is_file()]
+    else:
+        candidates = [p for p in folder.glob(glob) if p.is_file()]
+    return sorted((p for p in candidates if p not in planned), key=lambda p: p.name.lower())
+

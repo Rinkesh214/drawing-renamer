@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from . import __version__
-from .core import PlanError, apply, plan_from_map, plan_from_pattern, read_map, validate, write_plan_csv, write_undo_csv
+from .core import PlanError, apply, plan_from_map, plan_from_pattern, read_map, unmapped_files, validate, write_plan_csv, write_undo_csv
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -26,6 +26,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--apply", action="store_true", help="really rename (default is a dry run)")
     p.add_argument("--undo-csv", type=Path, metavar="CSV", help="with --apply, write a map CSV that reverses the renames")
     p.add_argument("--plan-csv", type=Path, metavar="CSV", help="save the planned renames (old, new) to a CSV, in a dry run or with --apply")
+    p.add_argument("--unmapped", action="store_true", help="also list files in the folder that the plan does not rename")
     return p
 
 
@@ -56,6 +57,20 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(line)
     verb = "renamed" if args.apply else "would rename (dry run, use --apply)"
     print(f"{count} file(s) {verb}")
+    if args.unmapped:
+        glob = None if args.map else args.glob
+        leftover = unmapped_files(args.folder, plan, glob)
+        skip = set()
+        for extra in (args.map, args.plan_csv, args.undo_csv):
+            if extra is not None:
+                skip.add(extra.resolve())
+        leftover = [p for p in leftover if p.resolve() not in skip]
+        if leftover:
+            print(f"{len(leftover)} file(s) not in the plan:")
+            for p in leftover:
+                print(f"  {p.name}")
+        else:
+            print("0 file(s) not in the plan")
     return 0
 
 

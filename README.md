@@ -72,3 +72,8 @@ Add `--undo-csv undo.csv` together with `--apply` to save a map that reverses th
 ## Saving the plan
 
 Add `--plan-csv plan.csv` to save the planned renames (old name, new name) to a CSV, during a dry run or with `--apply`. The saved file can be checked or shared first, and later used as the map with `--map plan.csv`. Nothing is written if the plan is rejected.
+
+## Files not in the plan
+
+Add `--unmapped` to list files in the folder that the plan does not rename. With `--map`, every file in the folder is checked. With `--pattern`, only files matching `--glob` are checked (default `*.pdf`). The map, plan, and undo CSV files are left out of that list when they sit in the same folder. This is a listing only; it does not change the exit code or rename anything extra.
+
